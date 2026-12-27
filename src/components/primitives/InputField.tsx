@@ -1,4 +1,5 @@
 import { TextInput, View, StyleSheet } from 'react-native';
+import { COLORS } from '@/constants/colors';
 import { Text } from './Text';
 
 interface InputFieldProps {
@@ -32,7 +33,7 @@ export function InputField({
         testID={testID}
         autoCapitalize="none"
       />
-      {error !== undefined && <Text size="sm" color="red">{error}</Text>}
+      {error !== undefined && <Text size="sm" color={COLORS.error}>{error}</Text>}
     </View>
   );
 }

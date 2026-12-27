@@ -6,11 +6,16 @@ interface NavItemProps {
   onPress: () => void;
   active?: boolean;
   icon?: string;
+  testID?: string;
 }
 
-export function NavItem({ label, onPress, active = false }: NavItemProps) {
+export function NavItem({ label, onPress, active = false, testID }: NavItemProps) {
   return (
-    <Pressable onPress={onPress} style={[styles.base, active && styles.active]}>
+    <Pressable
+      onPress={onPress}
+      style={[styles.base, active && styles.active]}
+      testID={testID}
+    >
       <Text size="md" weight={active ? 'bold' : 'normal'}>{label}</Text>
     </Pressable>
   );

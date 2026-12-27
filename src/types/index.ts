@@ -1,2 +1,3 @@
 export type { User } from './User';
-export type { Item } from './Item';
+// REMOVED: Item was only used by the deleted, unused ItemCard scaffold.
+export type { Stop } from './Stop';

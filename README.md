@@ -1,9 +1,4 @@
 https://ucll-tour-app.vercel.app/
-# Login
-
-Email : r1234567@ucll.be
-Password : r1234567
-
 # UCLL Tour App
 
 A mobile-friendly campus guide for students at UCLL (UC Leuven-Limburg). The
@@ -59,6 +54,18 @@ To run the browser tests:
 ```sh
 npx cypress run
 ```
+
+To run the mocked login and session-restore test, provide test values through
+Cypress environment variables:
+
+```sh
+CYPRESS_SUPABASE_E2E=true \
+CYPRESS_TEST_EMAIL=your-test-account@example.com \
+CYPRESS_TEST_PASSWORD=your-test-password \
+npx cypress run
+```
+
+Keep real credentials out of the repository and README.
 
 ## Web deployment
 

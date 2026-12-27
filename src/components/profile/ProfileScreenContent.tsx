@@ -111,7 +111,7 @@ export function ProfileScreenContent() {
             testID="dark-mode-switch"
             value={darkMode}
             onValueChange={setDarkMode}
-            trackColor={{ false: "#E0E0E5", true: COLORS.primary }}
+            trackColor={{ false: COLORS.switchTrack, true: COLORS.primary }}
             thumbColor={COLORS.white}
           />
         </View>
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F4F4F6",
+    backgroundColor: COLORS.surface,
   },
   greeting: { flexDirection: "row", alignItems: "center", marginTop: 8, marginBottom: 17 },
   avatar: {
@@ -160,12 +160,12 @@ const styles = StyleSheet.create({
     borderRadius: 29,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFF0F4",
+    backgroundColor: COLORS.primaryLight,
     marginRight: 14,
   },
   greetingCopy: { flex: 1 },
   greetingTitle: { color: COLORS.text, fontSize: 20, fontWeight: "700" },
-  greetingDescription: { color: "#686873", fontSize: 12, marginTop: 5 },
+  greetingDescription: { color: COLORS.textMuted, fontSize: 12, marginTop: 5 },
   loginButton: {
     minHeight: 52,
     borderRadius: 13,
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   storyCard: {
     padding: 18,
     borderRadius: 18,
-    backgroundColor: "#F5F5F7",
+    backgroundColor: COLORS.background,
     marginTop: 21,
     marginBottom: 25,
   },
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   progressTitle: { color: COLORS.text, fontSize: 12, fontWeight: "600" },
   progressPercent: { color: COLORS.grey, fontSize: 12 },
-  progressTrack: { height: 6, overflow: "hidden", borderRadius: 4, backgroundColor: "#E4E4E9" },
+  progressTrack: { height: 6, overflow: "hidden", borderRadius: 4, backgroundColor: COLORS.progressTrack },
   progressFill: { width: "40%", height: "100%", borderRadius: 4, backgroundColor: COLORS.primary },
   milestones: { flexDirection: "row", justifyContent: "space-around", marginTop: 16 },
   milestone: { alignItems: "center" },
@@ -203,16 +203,16 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFF0F4",
+    backgroundColor: COLORS.primaryLight,
     marginBottom: 6,
   },
-  lockedIcon: { backgroundColor: "#E8E8EC" },
+  lockedIcon: { backgroundColor: COLORS.border },
   milestoneLabel: { color: COLORS.text, fontSize: 10 },
   lockedLabel: { color: COLORS.grey },
-  sectionLabel: { color: "#686873", fontSize: 10, fontWeight: "700", marginBottom: 11 },
+  sectionLabel: { color: COLORS.textMuted, fontSize: 10, fontWeight: "700", marginBottom: 11 },
   settingsList: {
     borderWidth: 1,
-    borderColor: "#E8E8EC",
+    borderColor: COLORS.border,
     borderRadius: 16,
     paddingHorizontal: 14,
   },
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F2",
+    borderBottomColor: COLORS.borderSubtle,
     gap: 12,
   },
   lastSettingRow: { borderBottomWidth: 0 },

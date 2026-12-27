@@ -9,6 +9,7 @@ export const Visible: Story = {
   args: {
     visible: true,
     onClose: () => {},
+    testID: 'menu-visible',
     items: [
       { label: 'Edit', onPress: () => {} },
       { label: 'Delete', onPress: () => {} },
@@ -19,6 +20,7 @@ export const Hidden: Story = {
   args: {
     visible: false,
     onClose: () => {},
+    testID: 'menu-hidden',
     items: [{ label: 'Edit', onPress: () => {} }],
   },
 };

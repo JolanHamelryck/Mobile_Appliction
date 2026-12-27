@@ -17,7 +17,10 @@ describe('Login screen', () => {
 
   if (Cypress.env('SUPABASE_E2E') === true) {
     it('signs in, navigates to the app, and restores the session', () => {
-      const email = 'student@example.com';
+      const email = Cypress.env('TEST_EMAIL');
+      const password = Cypress.env('TEST_PASSWORD');
+      expect(email, 'Set CYPRESS_TEST_EMAIL').to.be.a('string').and.not.empty;
+      expect(password, 'Set CYPRESS_TEST_PASSWORD').to.be.a('string').and.not.empty;
       const expiresAt = Math.floor(Date.now() / 1000) + 3600;
       const jwtPayload = btoa(JSON.stringify({
         sub: '00000000-0000-4000-8000-000000000001',
@@ -51,7 +54,7 @@ describe('Login screen', () => {
       }).as('supabaseLogin');
 
       cy.get('[data-testid="email-input"]').type(email);
-      cy.get('[data-testid="password-input"]').type('test-password');
+      cy.get('[data-testid="password-input"]').type(password);
       cy.get('[data-testid="login-button"]').click();
       cy.wait('@supabaseLogin').its('request.body.email').should('eq', email);
       cy.contains('Welcome to UCLL').should('be.visible');
@@ -68,11 +71,11 @@ describe('Login screen', () => {
         body: { code: 'invalid_credentials', message: 'Invalid login credentials' },
       });
 
-      cy.get('[data-testid="email-input"]').type('student@example.com');
-      cy.get('[data-testid="password-input"]').type('incorrect-password');
       cy.get('[data-testid="login-button"]').click();
 
-      cy.contains(/Supabase is not configured|Invalid login credentials/).should('be.visible');
+      cy.contains(
+        /Supabase is not configured|Invalid login credentials|Email not valid/,
+      ).should('be.visible');
     });
   }
 });

@@ -1,4 +1,5 @@
 import { View, StyleSheet } from 'react-native';
+import { COLORS } from '@/constants/colors';
 import { Text } from './Text';
 
 interface BadgeProps {
@@ -22,15 +23,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   default: {
-    backgroundColor: '#e5e7eb',
+    backgroundColor: COLORS.badgeDefault,
   },
   success: {
-    backgroundColor: '#d1fae5',
+    backgroundColor: COLORS.successBackground,
   },
   warning: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: COLORS.warning,
   },
   error: {
-    backgroundColor: '#fee2e2',
+    backgroundColor: COLORS.errorBackground,
   },
 });

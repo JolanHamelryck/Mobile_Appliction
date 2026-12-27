@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 interface RowProps {
   children: React.ReactNode;
@@ -6,6 +6,7 @@ interface RowProps {
   align?: 'flex-start' | 'center' | 'flex-end' | 'stretch';
   justify?: 'flex-start' | 'center' | 'flex-end' | 'space-between';
   wrap?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Row({
@@ -14,6 +15,7 @@ export function Row({
   align = 'center',
   justify = 'flex-start',
   wrap = false,
+  style,
 }: RowProps) {
   return (
     <View
@@ -22,6 +24,7 @@ export function Row({
         styles[`gap_${gap}` as keyof typeof styles],
         { alignItems: align, justifyContent: justify },
         wrap && styles.wrap,
+        style,
       ]}
     >
       {children}

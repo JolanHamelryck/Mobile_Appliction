@@ -10,16 +10,21 @@ interface MenuProps {
   items: MenuItem[];
   visible: boolean;
   onClose: () => void;
+  testID?: string;
 }
 
-export function Menu({ items, visible, onClose }: MenuProps) {
+export function Menu({ items, visible, onClose, testID }: MenuProps) {
   if (!visible) return null;
 
   return (
-    <>
-      <Pressable onPress={onClose} style={styles.overlay} />
+    <View testID={testID} style={styles.root} pointerEvents="box-none">
+      <Pressable
+        onPress={onClose}
+        style={styles.overlay}
+        testID={testID ? `${testID}-overlay` : undefined}
+      />
       <View style={styles.menu}>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <Pressable
             key={item.label}
             onPress={() => {
@@ -27,16 +32,18 @@ export function Menu({ items, visible, onClose }: MenuProps) {
               onClose();
             }}
             style={styles.menuItem}
+            testID={testID ? `${testID}-item-${index}` : undefined}
           >
             <Text size="md">{item.label}</Text>
           </Pressable>
         ))}
       </View>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { ...StyleSheet.absoluteFillObject },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   menu: { position: 'absolute' },
   menuItem: {},

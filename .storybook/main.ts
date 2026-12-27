@@ -41,7 +41,7 @@ const reactNativeEsbuildPlugin = {
 };
 
 const config: StorybookConfig = {
-  stories: ['../src/components/primitives/**/*.stories.tsx'],
+  stories: ['../src/components/**/*.stories.tsx'],
   addons: [],
   framework: {
     name: '@storybook/react-vite',
@@ -51,6 +51,9 @@ const config: StorybookConfig = {
     return mergeConfig(baseConfig, {
       resolve: {
         alias: {
+          '@/': new URL('../src/', import.meta.url).pathname,
+          // Stories do not run inside Expo Router, so provide a lightweight Link mock.
+          'expo-router': new URL('./mocks/expo-router.tsx', import.meta.url).pathname,
           'react-native': 'react-native-web',
         },
       },

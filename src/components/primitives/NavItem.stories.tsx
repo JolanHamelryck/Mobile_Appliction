@@ -5,5 +5,14 @@ const meta: Meta<typeof NavItem> = { title: 'Primitives/NavItem', component: Nav
 export default meta;
 type Story = StoryObj<typeof NavItem>;
 
-export const Default: Story = { args: { label: 'Home', onPress: () => {} } };
-export const Active: Story = { args: { label: 'Profile', onPress: () => {}, active: true } };
+export const Default: Story = {
+  args: { label: 'Home', onPress: () => {}, testID: 'nav-item-default' },
+};
+export const Active: Story = {
+  args: {
+    label: 'Profile',
+    onPress: () => {},
+    active: true,
+    testID: 'nav-item-active',
+  },
+};

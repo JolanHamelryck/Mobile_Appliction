@@ -1,4 +1,10 @@
-import { Text as RNText, StyleSheet } from 'react-native';
+import {
+  Text as RNText,
+  StyleSheet,
+  type StyleProp,
+  type TextStyle,
+} from 'react-native';
+import { COLORS, FONT_SIZE } from '@/constants/colors';
 
 interface TextProps {
   children: React.ReactNode;
@@ -7,6 +13,7 @@ interface TextProps {
   color?: string;
   align?: 'left' | 'center' | 'right';
   numberOfLines?: number;
+  style?: StyleProp<TextStyle>;
 }
 
 export function Text({
@@ -16,6 +23,7 @@ export function Text({
   color,
   align = 'left',
   numberOfLines,
+  style,
 }: TextProps) {
   return (
     <RNText
@@ -25,6 +33,7 @@ export function Text({
         styles[weight],
         { textAlign: align },
         color !== undefined && { color },
+        style,
       ]}
       numberOfLines={numberOfLines}
     >
@@ -35,12 +44,12 @@ export function Text({
 
 const styles = StyleSheet.create({
   base: {
-    color: '#111827',
+    color: COLORS.textDefault,
   },
-  sm: { fontSize: 12, lineHeight: 16 },
-  md: { fontSize: 14, lineHeight: 20 },
-  lg: { fontSize: 16, lineHeight: 24 },
-  xl: { fontSize: 20, lineHeight: 28 },
+  sm: { fontSize: FONT_SIZE.sm, lineHeight: 16 },
+  md: { fontSize: FONT_SIZE.md, lineHeight: 20 },
+  lg: { fontSize: FONT_SIZE.lg, lineHeight: 24 },
+  xl: { fontSize: FONT_SIZE.xl, lineHeight: 28 },
   normal: { fontWeight: '400' },
   medium: { fontWeight: '500' },
   bold: { fontWeight: '700' },

@@ -1,7 +1,7 @@
 describe('Progressive web app setup', () => {
   it('links the manifest and serves every declared install icon', () => {
     cy.request('/manifest.json').then(({ body: manifest }) => {
-      expect(manifest.name).to.equal('UCLL tour app');
+      expect(manifest.name).to.equal('UCLL Virtual Tour');
       expect(manifest.display).to.equal('standalone');
       expect(manifest.icons).to.have.length.greaterThan(0);
 

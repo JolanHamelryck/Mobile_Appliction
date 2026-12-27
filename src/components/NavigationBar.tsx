@@ -3,7 +3,8 @@ import { Tabs } from "expo-router";
 import { Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function NavigationBar() {
+// No story: Expo Router's Tabs requires an Expo Router context.
+export function NavigationBar() {
   return (
     <Tabs screenOptions={{ headerShown: false }}>
       <Tabs.Screen

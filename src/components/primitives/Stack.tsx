@@ -1,4 +1,4 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 interface StackProps {
   children: React.ReactNode;
@@ -7,6 +7,7 @@ interface StackProps {
   justify?: 'flex-start' | 'center' | 'flex-end' | 'space-between';
   padding?: 'none' | 'sm' | 'md' | 'lg';
   flex?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Stack({
@@ -16,6 +17,7 @@ export function Stack({
   justify = 'flex-start',
   padding = 'none',
   flex,
+  style,
 }: StackProps) {
   return (
     <View
@@ -25,6 +27,7 @@ export function Stack({
         styles[`padding_${padding}` as keyof typeof styles],
         { alignItems: align, justifyContent: justify },
         flex !== undefined && { flex },
+        style,
       ]}
     >
       {children}

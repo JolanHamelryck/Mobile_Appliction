@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: "#ECECF0",
+    borderColor: COLORS.borderLight,
   },
   note: {
     color: COLORS.grey,

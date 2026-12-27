@@ -6,8 +6,20 @@ export default meta;
 type Story = StoryObj<typeof Radio>;
 
 export const Unselected: Story = {
-  args: { label: 'Option A', value: 'a', selected: false, onSelect: () => {} },
+  args: {
+    label: 'Option A',
+    value: 'a',
+    selected: false,
+    onSelect: () => {},
+    testID: 'radio-unselected',
+  },
 };
 export const Selected: Story = {
-  args: { label: 'Option A', value: 'a', selected: true, onSelect: () => {} },
+  args: {
+    label: 'Option A',
+    value: 'a',
+    selected: true,
+    onSelect: () => {},
+    testID: 'radio-selected',
+  },
 };
