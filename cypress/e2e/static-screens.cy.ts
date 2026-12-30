@@ -3,6 +3,69 @@ describe("Campus tour screens", () => {
     cy.viewport(390, 844);
   });
 
+  it("shows clear navigation icons and switches tabs", () => {
+    cy.intercept("GET", "**/rest/v1/tour_stops*", { statusCode: 500, body: {} });
+    cy.visit("/");
+
+    for (const label of ["Tour", "Map", "Book", "Profile"]) {
+      cy.contains('[role="tab"]', label).find('svg').should("exist");
+      cy.contains('[role="tab"]', label).click().should("have.attr", "aria-selected", "true");
+    }
+  });
+
+  it("returns to the welcome screen from the tour or another tab without losing progress", () => {
+    cy.intercept("GET", "**/rest/v1/tour_stops*", { statusCode: 500, body: {} });
+    cy.visit("/");
+    cy.clearLocalStorage();
+    cy.reload();
+
+    cy.get('[data-testid="start-tour-button"]').click();
+    cy.get('[data-testid="favourite-toggle-entrance"]').click();
+    for (let stop = 1; stop < 4; stop += 1) {
+      cy.get('[data-testid="tour-next-button"]').click();
+    }
+    cy.contains("Stop 4 of 6").should("be.visible");
+    cy.contains('[role="tab"]', "Tour").click();
+    cy.contains("Welcome to UCLL").should("be.visible");
+    cy.get('[data-testid="start-tour-button"]').should("contain", "Continue the tour").click();
+    cy.contains("Stop 4 of 6").should("be.visible");
+
+    cy.contains('[role="tab"]', "Map").click();
+    cy.contains('[role="tab"]', "Tour").click();
+    cy.contains("Welcome to UCLL").should("be.visible");
+    cy.get('[data-testid="start-tour-button"]').click();
+    cy.contains("Stop 4 of 6").should("be.visible");
+    cy.contains('[role="tab"]', "Profile").click();
+    cy.contains("3 of 6 stops visited").should("be.visible");
+    cy.get('[data-testid="profile-favourites-button"]').should("contain", "1");
+    cy.contains('[role="tab"]', "Tour").click();
+    cy.contains("Welcome to UCLL").should("be.visible");
+  });
+
+  it("returns to welcome after completion without resetting visited stops", () => {
+    cy.intercept("GET", "**/rest/v1/tour_stops*", { statusCode: 500, body: {} });
+    cy.visit("/");
+    cy.clearLocalStorage();
+    cy.window().then((window) => {
+      window.localStorage.setItem("ucll-tour-state", JSON.stringify({
+        state: {
+          visitedStopIds: ["entrance", "library", "find-your-study-spot", "cafeteria", "lecture-hall-a001", "student-services"],
+          favouriteStopIds: [],
+          selectedFloor: 0,
+          currentStopId: null,
+          isTourCompleted: true,
+        },
+        version: 0,
+      }));
+    });
+    cy.reload();
+    cy.get('[data-testid="tour-completed"]').should("be.visible");
+    cy.contains('[role="tab"]', "Tour").click();
+    cy.contains("Welcome to UCLL").should("be.visible");
+    cy.contains('[role="tab"]', "Profile").click();
+    cy.contains("6 of 6 stops visited").should("be.visible");
+  });
+
   it("shows the welcome screen and opens the campus tour", () => {
     cy.intercept("GET", "**/rest/v1/tour_stops*", {
       statusCode: 500,

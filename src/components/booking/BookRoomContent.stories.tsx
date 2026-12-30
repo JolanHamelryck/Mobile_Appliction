@@ -1,9 +1,20 @@
 import { useEffect } from 'react';
 import { Linking } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import { userEvent, within } from 'storybook/test';
 import { CameraMockProvider } from '../../../.storybook/mocks/expo-camera';
 import { BookRoomContent } from './BookRoomContent';
+
+const Tabs = createBottomTabNavigator();
+const withNavigation: Decorator = (Story) => (
+  <NavigationContainer>
+    <Tabs.Navigator screenOptions={{ headerShown: false, tabBarStyle: { display: 'none' } }}>
+      <Tabs.Screen name="Booking">{() => <Story />}</Tabs.Screen>
+    </Tabs.Navigator>
+  </NavigationContainer>
+);
 
 const mockLinking: Decorator = (Story) => {
   useEffect(() => {
@@ -22,7 +33,7 @@ const mockLinking: Decorator = (Story) => {
 const meta: Meta<typeof BookRoomContent> = {
   title: 'Booking/BookRoomContent',
   component: BookRoomContent,
-  decorators: [mockLinking],
+  decorators: [withNavigation, mockLinking],
 };
 export default meta;
 type Story = StoryObj<typeof BookRoomContent>;

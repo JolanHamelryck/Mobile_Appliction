@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Linking, StyleSheet } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { BOOKING_URL } from '@/constants/links';
 import type { Colors } from '@/constants/colors';
 import { useColors, useThemedStyles, useTranslation } from '@/state/useAppearance';
@@ -19,6 +20,8 @@ export function BookRoomContent() {
   const colors = useColors();
   const styles = useThemedStyles(createStyles);
   const t = useTranslation();
+
+  useFocusEffect(useCallback(() => () => setScanning(false), []));
 
   const openLink = (url: string) => {
     setOpenError(null);

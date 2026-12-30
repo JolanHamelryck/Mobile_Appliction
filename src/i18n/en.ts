@@ -1,5 +1,5 @@
 export const en = {
-  tabs: { tour: 'Tour', map: 'Map', profile: 'Profile' },
+  tabs: { tour: 'Tour', map: 'Map', book: 'Book', profile: 'Profile' },
   home: {
     loadError: 'Unable to load the tour',
     retry: 'Try again',
@@ -48,11 +48,17 @@ export const en = {
     visit: 'Visit stop',
     stairs: 'STAIRS',
     entrance: 'ENT',
+    entranceLabel: 'Entrance',
+    mainHall: 'Main aula',
+    studySpace: 'Study space',
+    cafeteria: 'Cafeteria',
+    library: 'Library',
+    workspace: 'Workspace',
+    bookable: 'Bookable',
+    rooms: 'rooms',
     eyebrow: 'EXPLORE CAMPUS',
-    caption: 'Schematic map, not to scale',
+    caption: 'Schematic map, not to scale. Locations are approximate.',
     stops: 'Campus stops',
-    calibrate: 'Calibrate map',
-    coordinates: (x: number, y: number) => `x: ${x}, y: ${y}`,
   },
   profile: {
     eyebrow: 'PROFILE',

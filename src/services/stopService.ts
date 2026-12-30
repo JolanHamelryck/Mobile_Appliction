@@ -1,5 +1,6 @@
 import { getSupabaseClient } from './supabaseClient';
 import type { Stop } from '@/types/Stop';
+import { dummyStops } from './dummyStops';
 
 interface TourStopRow {
   id: string;
@@ -17,6 +18,32 @@ interface TourStopRow {
   description_nl?: string | null;
   category_nl?: string | null;
   student_tip_nl?: string | null;
+}
+
+type MapPosition = Pick<Stop, 'floor' | 'mapX' | 'mapY'>;
+
+const LEGACY_MAP_POSITIONS: Record<string, MapPosition> = {
+  entrance: { floor: 0, mapX: 200, mapY: 560 },
+  library: { floor: 2, mapX: 90, mapY: 180 },
+  'find-your-study-spot': { floor: 1, mapX: 130, mapY: 210 },
+  cafeteria: { floor: 0, mapX: 310, mapY: 360 },
+  'lecture-hall-a001': { floor: 0, mapX: 130, mapY: 420 },
+  'student-services': { floor: 2, mapX: 300, mapY: 110 },
+};
+
+function mapPosition(row: TourStopRow): MapPosition {
+  const position = { floor: row.floor, mapX: row.map_x, mapY: row.map_y };
+  const legacy = LEGACY_MAP_POSITIONS[row.id];
+  const current = dummyStops.find((stop) => stop.id === row.id);
+  if (
+    legacy && current &&
+    position.floor === legacy.floor &&
+    position.mapX === legacy.mapX &&
+    position.mapY === legacy.mapY
+  ) {
+    return { floor: current.floor, mapX: current.mapX, mapY: current.mapY };
+  }
+  return position;
 }
 
 export async function getStops(): Promise<Stop[]> {
@@ -37,9 +64,7 @@ export async function getStops(): Promise<Stop[]> {
     description: row.description,
     category: row.category,
     building: row.building,
-    floor: row.floor,
-    mapX: row.map_x,
-    mapY: row.map_y,
+    ...mapPosition(row),
     imageUrl: row.image_url,
     studentTip: row.student_tip,
     nl: {

@@ -1,14 +1,13 @@
 import type { Colors } from "@/constants/colors";
 import { useColors, useThemedStyles, useTranslation } from "@/state/useAppearance";
+import { useTourStore } from "@/state/useTourStore";
 import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, type ColorValue } from "react-native";
+import { StyleSheet } from "react-native";
+import { NavigationIcon } from "./NavigationIcon";
 
-type IconName = keyof typeof Ionicons.glyphMap;
-
-function tabIcon(active: IconName, inactive: IconName) {
-  return ({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) => (
-    <Ionicons name={focused ? active : inactive} size={size} color={color as string} />
+function tabIcon(name: React.ComponentProps<typeof NavigationIcon>["name"]) {
+  return ({ color, size, focused }: { color: string; size: number; focused: boolean }) => (
+    <NavigationIcon name={name} color={color} size={size} focused={focused} />
   );
 }
 
@@ -16,6 +15,7 @@ export function NavigationBar() {
   const colors = useColors();
   const styles = useThemedStyles(createStyles);
   const t = useTranslation();
+  const returnToWelcome = useTourStore((state) => state.returnToWelcome);
 
   return (
     <Tabs
@@ -30,12 +30,14 @@ export function NavigationBar() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: t.tabs.tour, tabBarIcon: tabIcon("play-circle", "play-circle-outline") }}
+        options={{ title: t.tabs.tour, tabBarIcon: tabIcon("tour") }}
+        listeners={{ tabPress: returnToWelcome }}
       />
-      <Tabs.Screen name="map" options={{ title: t.tabs.map, tabBarIcon: tabIcon("map", "map-outline") }} />
+      <Tabs.Screen name="map" options={{ title: t.tabs.map, tabBarIcon: tabIcon("map") }} />
+      <Tabs.Screen name="book" options={{ title: t.tabs.book, tabBarIcon: tabIcon("book") }} />
       <Tabs.Screen
         name="profile"
-        options={{ title: t.tabs.profile, tabBarIcon: tabIcon("person-circle", "person-circle-outline") }}
+        options={{ title: t.tabs.profile, tabBarIcon: tabIcon("profile") }}
       />
       <Tabs.Screen
         name="login"
@@ -43,7 +45,6 @@ export function NavigationBar() {
           href: null,
         }}
       />
-      <Tabs.Screen name="book" options={{ href: null }} />
       {/* MOVED/RENAMED: The stop-code route was removed; room booking keeps its QR scanner. */}
     </Tabs>
   );

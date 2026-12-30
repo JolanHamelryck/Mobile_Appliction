@@ -1,7 +1,7 @@
 import type { en } from './en';
 
 export const nl: typeof en = {
-  tabs: { tour: 'Tour', map: 'Kaart', profile: 'Profiel' },
+  tabs: { tour: 'Tour', map: 'Kaart', book: 'Boeken', profile: 'Profiel' },
   home: {
     loadError: 'De rondleiding kan niet geladen worden',
     retry: 'Opnieuw proberen',
@@ -50,11 +50,17 @@ export const nl: typeof en = {
     visit: 'Bezoek stop',
     stairs: 'TRAP',
     entrance: 'IN',
+    entranceLabel: 'Ingang',
+    mainHall: 'Grote aula',
+    studySpace: 'Studieplek',
+    cafeteria: 'Cafetaria',
+    library: 'Bibliotheek',
+    workspace: 'Werkruimte',
+    bookable: 'Boekbare',
+    rooms: 'lokalen',
     eyebrow: 'ONTDEK DE CAMPUS',
-    caption: 'Schematische kaart, niet op schaal',
+    caption: 'Schematische kaart, niet op schaal. Locaties zijn bij benadering.',
     stops: 'Stops op de campus',
-    calibrate: 'Kaart kalibreren',
-    coordinates: (x, y) => `x: ${x}, y: ${y}`,
   },
   profile: {
     eyebrow: 'PROFIEL',

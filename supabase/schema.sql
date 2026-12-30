@@ -45,7 +45,7 @@ insert into public.tour_stops (
     'Campus Proximus',
     0,
     200,
-    560,
+    490,
     '/images/campus-welcome.png',
     'Take a moment to orient yourself before heading inside.'
   ),
@@ -57,8 +57,8 @@ insert into public.tour_stops (
     'Study & focus',
     'Campus Proximus',
     2,
-    90,
-    180,
+    96,
+    178,
     '/images/library.png',
     'Try a window seat when you need a little extra focus.'
   ),
@@ -70,8 +70,8 @@ insert into public.tour_stops (
     'Study spaces',
     'Campus Proximus',
     1,
-    130,
-    210,
+    96,
+    178,
     '/images/Campus-C200.jpg',
     'Look for a spot near the windows for natural light throughout the day.'
   ),
@@ -82,9 +82,9 @@ insert into public.tour_stops (
     'Find the cafeteria during your visit to Campus Proximus.',
     'Food & drink',
     'Campus Proximus',
-    0,
-    310,
-    360,
+    1,
+    304,
+    178,
     '/images/Campus-Cafetaria.jpg',
     'Check the opening hours before planning a visit.'
   ),
@@ -96,8 +96,8 @@ insert into public.tour_stops (
     'Lecture hall',
     'Campus Proximus',
     0,
-    130,
-    420,
+    96,
+    178,
     '/images/Campus-Main-Aula.jpeg',
     'Check your timetable for the room number before heading to class.'
   ),
@@ -109,8 +109,8 @@ insert into public.tour_stops (
     'Room booking',
     'Campus Proximus',
     2,
-    300,
-    110,
+    304,
+    178,
     '/images/Campus-Booking.webp',
     'Need a room? Use “Book a room” on the Welcome screen or in your profile.'
   );

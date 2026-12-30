@@ -19,8 +19,9 @@ app introduces students to campus places through a simple virtual tour.
 - Guided campus stops with student tips, photos or neutral placeholders.
 - A schematic floor map and a list of stops.
 - Persistent progress, favourites, English/Dutch and light/dark settings.
+- Tap the Tour tab to return to the welcome screen without clearing progress.
 - Optional Supabase login; guests can explore without an account.
-- UCLL room booking links and room QR scanning.
+- A Book navigation tab with UCLL room booking links and room QR scanning.
 - iOS and Android apps and a browser preview for development and Cypress.
 
 ## Roadmap
@@ -102,6 +103,12 @@ the sample stop texts, floors and photos, and removes the old duplicated library
 placeholder.
 The existing read-only RLS policy remains in place. Upload real stop photos to
 Supabase Storage and update their image URLs separately.
+
+For an existing database, run `supabase/map_layout.sql` to update the six
+sample stops' floors and schematic map coordinates. It overwrites those
+fields, so back up any custom positions first. The map is not a real floor plan.
+The app also updates unchanged legacy sample positions when reading them;
+customized positions are left as stored.
 
 ## Tests and Storybook
 

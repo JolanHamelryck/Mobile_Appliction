@@ -26,6 +26,7 @@ export interface TourState extends PersistedTourState {
   setCurrentStop: (id: string) => void;
   setSelectedMapStopId: (id: string | null) => void;
   exitTour: () => void;
+  returnToWelcome: () => void;
   finishTour: () => void;
   toggleFavourite: (id: string) => void;
   setFloor: (floor: number) => void;
@@ -119,6 +120,7 @@ export const useTourStore = create<TourState>()(
       setCurrentStop: (id) => set({ currentStopId: id, isTourCompleted: false }),
       setSelectedMapStopId: (id) => set({ selectedMapStopId: id }),
       exitTour: () => set({ currentStopId: null }),
+      returnToWelcome: () => set({ currentStopId: null, isTourCompleted: false }),
       finishTour: () =>
         set((state) => ({
           currentStopId: null,

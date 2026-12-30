@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useState } from 'react';
 import type { Colors } from '@/constants/colors';
 import {
   useColors,
@@ -17,7 +16,6 @@ interface CampusMapProps {
   visitedStopIds: string[];
   selectedStopId: string | null;
   onSelectStop: (stop: Stop) => void;
-  onCalibrate?: (x: number, y: number) => void;
 }
 
 export function CampusMap({
@@ -25,9 +23,7 @@ export function CampusMap({
   visitedStopIds,
   selectedStopId,
   onSelectStop,
-  onCalibrate,
 }: CampusMapProps) {
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const selectedFloor = useTourStore((state) => state.selectedFloor);
   const Floor = FLOORS[selectedFloor] ?? FLOORS[0];
   const colors = useColors();
@@ -36,10 +32,7 @@ export function CampusMap({
   const translateStop = useTranslatedStop();
 
   return (
-    <View
-      style={styles.canvas}
-      onLayout={({ nativeEvent }) => setDimensions(nativeEvent.layout)}
-    >
+    <View style={styles.canvas}>
       {/* TODO: Add pinch-to-zoom and pan; the viewBox keeps the plan responsive for now. */}
       <Floor />
       {stops.map((stop) => {
@@ -74,27 +67,6 @@ export function CampusMap({
           </Pressable>
         );
       })}
-      {__DEV__ && onCalibrate && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.map.calibrate}
-          testID="map-calibration-canvas"
-          style={StyleSheet.absoluteFill}
-          onPress={({ nativeEvent }) => {
-            const event = nativeEvent as typeof nativeEvent & { offsetX?: number; offsetY?: number };
-            const x = event.locationX ?? event.offsetX;
-            const y = event.locationY ?? event.offsetY;
-            if (dimensions.width > 0 && dimensions.height > 0 && x !== undefined && y !== undefined) {
-              onCalibrate(
-                Math.round(x / dimensions.width * 400),
-                Math.round(y / dimensions.height * 600),
-              );
-            } else {
-              console.warn('Unable to determine map calibration coordinates.');
-            }
-          }}
-        />
-      )}
     </View>
   );
 }

@@ -1,6 +1,23 @@
 import { parseBookingLink } from '../../src/services/bookingLink';
 
 describe('Room booking', () => {
+  it('opens booking from the navigation bar and stops scanning when leaving', () => {
+    cy.intercept('GET', '**/rest/v1/tour_stops*', { statusCode: 500, body: {} });
+    cy.visit('/');
+    cy.clearLocalStorage();
+    cy.reload();
+    cy.contains('[role="tab"]', 'Book').click().should('have.attr', 'aria-selected', 'true');
+    cy.location('pathname').should('equal', '/book');
+    cy.get('[data-testid="booking-scan-button"]').click();
+    cy.contains('[role="tab"]', 'Map').click();
+    cy.contains('[role="tab"]', 'Book').click();
+    cy.get('[data-testid="booking-scan-button"]').should('be.visible');
+    cy.contains('[role="tab"]', 'Tour').click();
+    cy.get('[data-testid="home-language-nl"]').click();
+    cy.contains('[role="tab"]', 'Boeken').click();
+    cy.get('[data-testid="booking-scan-button"]').should('contain', 'QR-code scannen');
+  });
+
   it('opens booking from the home and map screens', () => {
     cy.intercept('GET', '**/rest/v1/tour_stops*', { statusCode: 500, body: {} });
     cy.visit('/');

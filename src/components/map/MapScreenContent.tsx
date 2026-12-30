@@ -1,6 +1,6 @@
 import { Screen } from "../primitives/Screen";
 import { Stack } from "../primitives/Stack";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Pressable, ScrollView, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Colors } from "@/constants/colors";
@@ -29,8 +29,6 @@ export function MapScreenContent() {
   const selectedMapStopId = useTourStore((state) => state.selectedMapStopId);
   const setSelectedMapStopId = useTourStore((state) => state.setSelectedMapStopId);
   const setFloor = useTourStore((state) => state.setFloor);
-  const [calibrating, setCalibrating] = useState(false);
-  const [coordinates, setCoordinates] = useState<{ x: number; y: number } | null>(null);
   const stopsForFloor = stops.filter((stop) => stop.floor === selectedFloor);
   const selectedStop =
     stopsForFloor.find((stop) => stop.id === selectedMapStopId) ?? null;
@@ -84,32 +82,17 @@ export function MapScreenContent() {
           </Link>
         </Row>
         <FloorSelector />
-        {__DEV__ && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.map.calibrate}
-            accessibilityState={{ selected: calibrating }}
-            testID="map-calibration-toggle"
-            onPress={() => setCalibrating(!calibrating)}
-            style={styles.calibration}
-          >
-            <Text>{t.map.calibrate}{calibrating ? ' ✓' : ''}</Text>
-          </Pressable>
-        )}
-        {__DEV__ && calibrating && coordinates && <Text>{t.map.coordinates(coordinates.x, coordinates.y)}</Text>}
         <Stack style={styles.mapArea}>
-          {stopsForFloor.length === 0 ? (
+          <CampusMap
+            stops={stopsForFloor}
+            visitedStopIds={visitedStopIds}
+            selectedStopId={selectedMapStopId}
+            onSelectStop={(stop) => setSelectedMapStopId(stop.id)}
+          />
+          {stopsForFloor.length === 0 && (
             <EmptyState
               title={t.map.emptyTitle}
               description={t.map.emptyText}
-            />
-          ) : (
-            <CampusMap
-              stops={stopsForFloor}
-              visitedStopIds={visitedStopIds}
-              selectedStopId={selectedMapStopId}
-              onSelectStop={(stop) => setSelectedMapStopId(stop.id)}
-              onCalibrate={calibrating ? (x, y) => setCoordinates({ x, y }) : undefined}
             />
           )}
           {selectedStop !== null && (
@@ -160,5 +143,4 @@ const createStyles = (COLORS: Colors) => StyleSheet.create({
   listTitle: { color: COLORS.text, fontSize: 20, fontWeight: "700", marginTop: 10 },
   stopCard: { backgroundColor: COLORS.surface, borderRadius: 16, padding: 12 },
   stopRow: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 10 },
-  calibration: { alignSelf: "center", padding: 8, borderRadius: 12, backgroundColor: COLORS.surface },
 });

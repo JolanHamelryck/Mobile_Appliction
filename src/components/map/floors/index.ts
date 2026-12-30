@@ -3,7 +3,7 @@ import { Floor0 } from './Floor0';
 import { Floor1 } from './Floor1';
 import { Floor2 } from './Floor2';
 
-// Placeholder plans to be replaced by floor layouts traced in Figma.
+// Schematic plans show approximate relationships, not actual floor layouts.
 export const FLOORS: Record<number, ComponentType> = {
   0: Floor0,
   1: Floor1,
