@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net" modified="2026-12-30T22:05:00Z" agent="ADF" version="24.7.17" type="device">
+  <diagram id="container" name="Container">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Expo / React Native App&#xa;[Container: TypeScript]&#xa;&#xa;Expo Router, components,&#xa;Zustand stores, i18n and theme" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1168BD;fontColor=#FFFFFF;strokeColor=#1168BD;" vertex="1" parent="1">
+          <mxGeometry x="70" y="280" width="260" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Profile / Login UI&#xa;[Container: React Native]&#xa;&#xa;Entry, form, logout, language&#xa;and dark-mode controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#FFFFFF;strokeColor=#438DD5;" vertex="1" parent="1">
+          <mxGeometry x="410" y="80" width="230" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="4" value="Booking UI&#xa;[Container: React Native]&#xa;&#xa;Direct booking, camera scan&#xa;and accepted-link result" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#FFFFFF;strokeColor=#438DD5;" vertex="1" parent="1">
+          <mxGeometry x="410" y="290" width="230" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="5" value="Zustand / AsyncStorage&#xa;[Container: Local State]&#xa;&#xa;Auth state, settings and&#xa;hydration/persistence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#438DD5;fontColor=#FFFFFF;strokeColor=#438DD5;" vertex="1" parent="1">
+          <mxGeometry x="410" y="500" width="230" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="6" value="Supabase&#xa;[Container: External SaaS]&#xa;&#xa;Email/password Auth" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#FFFFFF;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="820" y="80" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="7" value="Expo Camera&#xa;[Container: Platform API]&#xa;&#xa;Permissions and QR capture" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#FFFFFF;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="820" y="290" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="8" value="UCLL Booking Website&#xa;[Container: External Web]&#xa;&#xa;Room booking destination" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#999999;fontColor=#FFFFFF;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="820" y="500" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="9" value="Routes and renders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="2" target="3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="10" value="Routes and renders" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="2" target="4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="11" value="Reads/writes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="2" target="5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="12" value="Email/password and session" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="3" target="6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="13" value="Permission and barcode data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="4" target="7"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="14" value="Opens validated URL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" parent="1" source="4" target="8"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
