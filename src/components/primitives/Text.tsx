@@ -4,7 +4,8 @@ import {
   type StyleProp,
   type TextStyle,
 } from 'react-native';
-import { COLORS, FONT_SIZE } from '@/constants/colors';
+import { FONT_SIZE, type Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface TextProps {
   children: React.ReactNode;
@@ -25,6 +26,8 @@ export function Text({
   numberOfLines,
   style,
 }: TextProps) {
+  const styles = useThemedStyles(createStyles);
+
   return (
     <RNText
       style={[
@@ -42,10 +45,8 @@ export function Text({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    color: COLORS.textDefault,
-  },
+const createStyles = (colors: Colors) => StyleSheet.create({
+  base: { color: colors.textDefault },
   sm: { fontSize: FONT_SIZE.sm, lineHeight: 16 },
   md: { fontSize: FONT_SIZE.md, lineHeight: 20 },
   lg: { fontSize: FONT_SIZE.lg, lineHeight: 24 },

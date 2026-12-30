@@ -1,4 +1,6 @@
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface RowProps {
   children: React.ReactNode;
@@ -17,6 +19,7 @@ export function Row({
   wrap = false,
   style,
 }: RowProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View
       style={[
@@ -32,7 +35,7 @@ export function Row({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: { flexDirection: 'row' },
   wrap: { flexWrap: 'wrap' },
   gap_none: {},

@@ -1,133 +1,267 @@
 import { useState } from "react";
-import { Link } from "expo-router";
+import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
-import { COLORS } from "@/constants/colors";
+import type { Colors } from "@/constants/colors";
+import {
+  useColors,
+  useThemedStyles,
+  useTranslation,
+} from "@/state/useAppearance";
 import { useAuthStore } from "@/state/useAuthStore";
+import { useSettingsStore } from "@/state/useSettingsStore";
+import {
+  selectProgressPercent,
+  selectTotalStops,
+  selectVisitedCount,
+  useTourStore,
+} from "@/state/useTourStore";
+import { StyledButton } from "../StyledButton";
+import { Card } from "../primitives/Card";
+import { Row } from "../primitives/Row";
+import { Screen } from "../primitives/Screen";
+import { Stack } from "../primitives/Stack";
+import { Text } from "../primitives/Text";
 
 export function ProfileScreenContent() {
   const user = useAuthStore((state) => state.user);
-  const [darkMode, setDarkMode] = useState(false);
+  const logout = useAuthStore((state) => state.logout);
+  const visitedCount = useTourStore(selectVisitedCount);
+  const totalStops = useTourStore(selectTotalStops);
+  const progressPercent = useTourStore(selectProgressPercent);
+  const favouriteStopIds = useTourStore((state) => state.favouriteStopIds);
+  const resetProgress = useTourStore((state) => state.resetProgress);
+  const language = useSettingsStore((state) => state.language);
+  const darkMode = useSettingsStore((state) => state.darkMode);
+  const toggleDarkMode = useSettingsStore((state) => state.toggleDarkMode);
+  const explorerThreshold = Math.ceil(totalStops / 2);
+  const languageName = language === "nl" ? "Nederlands" : "English";
+  const [logoutError, setLogoutError] = useState(false);
+  const router = useRouter();
+  const COLORS = useColors();
+  const styles = useThemedStyles(createStyles);
+  const t = useTranslation();
 
   return (
-    <ScrollView
+    <Screen
+      padding="none"
+      testID="profile-screen"
       style={styles.scroll}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.heading}>
-        <View>
-          <Text style={styles.eyebrow}>PROFILE</Text>
-          <Text style={styles.title}>Your space</Text>
-        </View>
-        <View style={styles.settingsIcon}>
-          <Ionicons name="options-outline" size={21} color={COLORS.text} />
-        </View>
-      </View>
+      <Row style={styles.heading} justify="space-between">
+        <Stack>
+          <Text style={styles.eyebrow}>{t.profile.eyebrow}</Text>
+          <Text style={styles.title}>{t.profile.title}</Text>
+        </Stack>
+        {Platform.OS !== "web" && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.scanner.openSettings}
+            testID="profile-settings-button"
+            onPress={() => {
+              void Linking.openSettings();
+            }}
+            style={styles.settingsIcon}
+          >
+            <Ionicons name="options-outline" size={21} color={COLORS.text} />
+          </Pressable>
+        )}
+      </Row>
 
-      <View style={styles.greeting}>
-        <View style={styles.avatar}>
+      <Row style={styles.greeting}>
+        <Card style={styles.avatar}>
           <Ionicons name="person-outline" size={25} color={COLORS.primary} />
-        </View>
-        <View style={styles.greetingCopy}>
+        </Card>
+        <Stack flex={1} style={styles.greetingCopy}>
           <Text style={styles.greetingTitle}>
-            {user?.name ? `Hello, ${user.name}` : "Hello, explorer"}
+            {t.profile.hello(user?.name || t.profile.explorer)}
           </Text>
           <Text style={styles.greetingDescription}>
-            {user ? "Your campus journey is underway." : "You’re exploring in guest mode."}
+            {user ? t.profile.signedIn : t.profile.guest}
           </Text>
-        </View>
-      </View>
+        </Stack>
+      </Row>
 
       {!user && (
-        <Link
-          href="/login"
+        <Pressable
           accessibilityRole="button"
+          accessibilityLabel={t.profile.login}
           testID="profile-login-button"
+          onPress={() => router.navigate("/login")}
           style={styles.loginButton}
         >
-          <Text style={styles.loginButtonText}>Log in with UCLL account</Text>
-          <Ionicons name="arrow-up-outline" size={17} color={COLORS.white} />
-        </Link>
+          <Text style={styles.loginButtonText}>{t.profile.login}</Text>
+          <Ionicons name="arrow-up-outline" size={17} color={COLORS.white} style={styles.loginArrow} />
+        </Pressable>
       )}
+      {user && (
+        <StyledButton
+          label={t.profile.logout}
+          testID="profile-logout-button"
+          onPress={() => {
+            setLogoutError(false);
+            void logout().catch(() => setLogoutError(true));
+          }}
+        />
+      )}
+      {logoutError && <Text color={COLORS.error}>{t.profile.logoutError}</Text>}
 
-      <View style={styles.storyCard}>
-        <View style={styles.storyHeading}>
-          <Text style={styles.storyTitle}>Your campus story</Text>
+      <Card style={styles.storyCard} testID="profile-story-card">
+        <Row style={styles.storyHeading} justify="space-between">
+          <Text style={styles.storyTitle}>{t.profile.story}</Text>
           <Ionicons name="git-branch-outline" size={20} color={COLORS.primary} />
-        </View>
-        <View style={styles.progressHeading}>
-          <Text style={styles.progressTitle}>4 of 10 stops visited</Text>
-          <Text style={styles.progressPercent}>40%</Text>
-        </View>
+        </Row>
+        <Row style={styles.progressHeading} justify="space-between">
+          <Text style={styles.progressTitle}>
+            {t.tour.visited(visitedCount, totalStops)}
+          </Text>
+          <Text style={styles.progressPercent}>{progressPercent}%</Text>
+        </Row>
         <View
           style={styles.progressTrack}
           accessibilityRole="progressbar"
-          accessibilityValue={{ min: 0, max: 10, now: 4 }}
+          accessibilityValue={{ min: 0, max: totalStops, now: visitedCount }}
         >
-          <View style={styles.progressFill} />
+          <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
         </View>
-        <View style={styles.milestones}>
-          <View style={styles.milestone}>
-            <View style={styles.milestoneIcon}>
-              <Ionicons name="footsteps-outline" size={17} color={COLORS.primary} />
-            </View>
-            <Text style={styles.milestoneLabel}>First steps</Text>
-          </View>
-          <View style={styles.milestone}>
-            <View style={styles.milestoneIcon}>
-              <Ionicons name="compass-outline" size={17} color={COLORS.primary} />
-            </View>
-            <Text style={styles.milestoneLabel}>Explorer</Text>
-          </View>
-          <View style={styles.milestone}>
-            <View style={[styles.milestoneIcon, styles.lockedIcon]}>
-              <Ionicons name="flag-outline" size={17} color={COLORS.grey} />
-            </View>
-            <Text style={[styles.milestoneLabel, styles.lockedLabel]}>Finisher</Text>
-          </View>
-        </View>
-      </View>
+        <Row style={styles.milestones}>
+          <Stack style={styles.milestone} align="center">
+            <Card
+              style={[
+                styles.milestoneIcon,
+                visitedCount < 1 && styles.lockedIcon,
+              ]}
+            >
+              <Ionicons
+                name="footsteps-outline"
+                size={17}
+                color={visitedCount >= 1 ? COLORS.primary : COLORS.grey}
+              />
+            </Card>
+            <Text style={[styles.milestoneLabel, visitedCount < 1 && styles.lockedLabel]}>
+              {t.profile.firstSteps}
+            </Text>
+          </Stack>
+          <Stack style={styles.milestone} align="center">
+            <Card
+              style={[
+                styles.milestoneIcon,
+                visitedCount < explorerThreshold && styles.lockedIcon,
+              ]}
+            >
+              <Ionicons
+                name="compass-outline"
+                size={17}
+                color={visitedCount >= explorerThreshold ? COLORS.primary : COLORS.grey}
+              />
+            </Card>
+            <Text
+              style={[
+                styles.milestoneLabel,
+                visitedCount < explorerThreshold && styles.lockedLabel,
+              ]}
+            >
+              {t.profile.explorerBadge}
+            </Text>
+          </Stack>
+          <Stack style={styles.milestone} align="center">
+            <Card
+              style={[
+                styles.milestoneIcon,
+                visitedCount < totalStops && styles.lockedIcon,
+              ]}
+            >
+              <Ionicons
+                name="flag-outline"
+                size={17}
+                color={visitedCount >= totalStops ? COLORS.primary : COLORS.grey}
+              />
+            </Card>
+            <Text style={[styles.milestoneLabel, visitedCount < totalStops && styles.lockedLabel]}>
+              {t.profile.finisher}
+            </Text>
+          </Stack>
+        </Row>
+      </Card>
 
-      <Text style={styles.sectionLabel}>MAKE IT YOURS</Text>
-      <View style={styles.settingsList}>
-        <View style={styles.settingRow}>
+      <Text style={styles.sectionLabel}>{t.profile.settings}</Text>
+      <Card style={styles.settingsList}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.profile.language}
+          testID="profile-language-button"
+          onPress={() => router.navigate("/profile/language")}
+          style={styles.settingRow}
+        >
           <Ionicons name="language-outline" size={20} color={COLORS.grey} />
-          <Text style={styles.settingLabel}>Language</Text>
-          <Text style={styles.settingValue}>English</Text>
+          <Text style={styles.settingLabel}>{t.profile.language}</Text>
+          <Text style={styles.settingValue}>{languageName}</Text>
           <Ionicons name="chevron-forward" size={17} color={COLORS.grey} />
-        </View>
-        <View style={styles.settingRow}>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.profile.favourites}
+          testID="profile-favourites-button"
+          onPress={() => router.navigate("/profile/favourites")}
+          style={styles.settingRow}
+        >
           <Ionicons name="heart-outline" size={20} color={COLORS.grey} />
-          <Text style={styles.settingLabel}>Favourite stops</Text>
-          <Text style={styles.settingValue}>2</Text>
+          <Text style={styles.settingLabel}>{t.profile.favourites}</Text>
+          <Text style={styles.settingValue}>{favouriteStopIds.length}</Text>
           <Ionicons name="chevron-forward" size={17} color={COLORS.grey} />
-        </View>
-        <View style={styles.settingRow}>
+        </Pressable>
+        <Row style={styles.settingRow}>
           <Ionicons name="moon-outline" size={20} color={COLORS.grey} />
-          <Text style={styles.settingLabel}>Dark mode</Text>
-          <Switch
-            accessibilityLabel="Dark mode"
+          <Text style={styles.settingLabel}>{t.profile.darkMode}</Text>
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityLabel={t.profile.darkMode}
+            accessibilityState={{ checked: darkMode }}
+            aria-checked={darkMode}
             testID="dark-mode-switch"
-            value={darkMode}
-            onValueChange={setDarkMode}
-            trackColor={{ false: COLORS.switchTrack, true: COLORS.primary }}
-            thumbColor={COLORS.white}
-          />
-        </View>
-        <View style={[styles.settingRow, styles.lastSettingRow]}>
-          <Ionicons name="help-circle-outline" size={20} color={COLORS.grey} />
-          <Text style={styles.settingLabel}>Help</Text>
-          <View style={styles.settingSpacer} />
+            onPress={toggleDarkMode}
+            style={[styles.switchTrack, darkMode && styles.switchTrackOn]}
+          >
+            <View style={styles.switchThumb} />
+          </Pressable>
+        </Row>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.profile.book}
+          testID="profile-book-button"
+          onPress={() => router.navigate("/book")}
+          style={styles.settingRow}
+        >
+          <Ionicons name="calendar-outline" size={20} color={COLORS.grey} />
+          <Text style={styles.settingLabel}>{t.profile.book}</Text>
           <Ionicons name="chevron-forward" size={17} color={COLORS.grey} />
-        </View>
-      </View>
-    </ScrollView>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.profile.help}
+          testID="profile-help-button"
+          onPress={() => router.navigate("/profile/help")}
+          style={[styles.settingRow, styles.lastSettingRow]}
+        >
+          <Ionicons name="help-circle-outline" size={20} color={COLORS.grey} />
+          <Text style={styles.settingLabel}>{t.profile.help}</Text>
+          <Ionicons name="chevron-forward" size={17} color={COLORS.grey} />
+        </Pressable>
+      </Card>
+      <StyledButton
+        label={t.profile.reset}
+        variant="secondary"
+        onPress={resetProgress}
+        testID="profile-reset-button"
+      />
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (COLORS: Colors) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: COLORS.screen },
   content: {
     width: "100%",
     maxWidth: 520,
@@ -143,7 +277,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
-  eyebrow: { color: COLORS.primary, fontSize: 10, fontWeight: "700" },
+  eyebrow: { color: COLORS.primaryText, fontSize: 10, fontWeight: "700" },
   title: { color: COLORS.text, fontSize: 27, lineHeight: 32, fontWeight: "700", marginTop: 3 },
   settingsIcon: {
     width: 42,
@@ -176,6 +310,7 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   loginButtonText: { color: COLORS.white, fontSize: 14, fontWeight: "700" },
+  loginArrow: { transform: [{ rotate: "45deg" }] },
   storyCard: {
     padding: 18,
     borderRadius: 18,
@@ -193,8 +328,13 @@ const styles = StyleSheet.create({
   },
   progressTitle: { color: COLORS.text, fontSize: 12, fontWeight: "600" },
   progressPercent: { color: COLORS.grey, fontSize: 12 },
-  progressTrack: { height: 6, overflow: "hidden", borderRadius: 4, backgroundColor: COLORS.progressTrack },
-  progressFill: { width: "40%", height: "100%", borderRadius: 4, backgroundColor: COLORS.primary },
+  progressTrack: {
+    height: 6,
+    overflow: "hidden",
+    borderRadius: 4,
+    backgroundColor: COLORS.progressTrack,
+  },
+  progressFill: { height: "100%", borderRadius: 4, backgroundColor: COLORS.primary },
   milestones: { flexDirection: "row", justifyContent: "space-around", marginTop: 16 },
   milestone: { alignItems: "center" },
   milestoneIcon: {
@@ -227,5 +367,20 @@ const styles = StyleSheet.create({
   lastSettingRow: { borderBottomWidth: 0 },
   settingLabel: { flex: 1, color: COLORS.text, fontSize: 14 },
   settingValue: { color: COLORS.grey, fontSize: 12 },
-  settingSpacer: { flex: 1 },
+  switchTrack: {
+    width: 50,
+    height: 30,
+    borderRadius: 15,
+    padding: 3,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.text,
+  },
+  switchTrackOn: { justifyContent: "flex-end" },
+  switchThumb: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.screen,
+  },
 });

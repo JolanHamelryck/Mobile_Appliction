@@ -1,5 +1,7 @@
 import { Pressable, View, StyleSheet } from 'react-native';
 import { Text } from './Text';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface CheckboxProps {
   label: string;
@@ -9,6 +11,7 @@ interface CheckboxProps {
 }
 
 export function Checkbox({ label, checked, onChange, testID }: CheckboxProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable onPress={() => onChange(!checked)} style={styles.container} testID={testID}>
       <View style={[styles.box, checked && styles.boxChecked]}>
@@ -19,7 +22,7 @@ export function Checkbox({ label, checked, onChange, testID }: CheckboxProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center' },
   box: {},
   boxChecked: {},

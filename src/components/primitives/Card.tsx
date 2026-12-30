@@ -5,6 +5,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface CardProps {
   children: React.ReactNode;
@@ -14,6 +16,7 @@ interface CardProps {
 }
 
 export function Card({ children, onPress, testID, style }: CardProps) {
+  const styles = useThemedStyles(createStyles);
   if (onPress !== undefined) {
     return (
       <Pressable onPress={onPress} style={[styles.base, style]} testID={testID}>
@@ -29,6 +32,6 @@ export function Card({ children, onPress, testID, style }: CardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: {},
 });

@@ -1,60 +1,41 @@
-import { COLORS } from "@/constants/colors";
+import type { Colors } from "@/constants/colors";
+import { useColors, useThemedStyles, useTranslation } from "@/state/useAppearance";
 import { Tabs } from "expo-router";
-import { Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { StyleSheet, type ColorValue } from "react-native";
 
-// No story: Expo Router's Tabs requires an Expo Router context.
+type IconName = keyof typeof Ionicons.glyphMap;
+
+function tabIcon(active: IconName, inactive: IconName) {
+  return ({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) => (
+    <Ionicons name={focused ? active : inactive} size={size} color={color as string} />
+  );
+}
+
 export function NavigationBar() {
+  const colors = useColors();
+  const styles = useThemedStyles(createStyles);
+  const t = useTranslation();
+
   return (
-    <Tabs screenOptions={{ headerShown: false }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: styles.scene,
+        tabBarActiveTintColor: colors.primaryText,
+        tabBarInactiveTintColor: colors.grey,
+        tabBarStyle: styles.tabBar,
+        tabBarLabelStyle: styles.label,
+      }}
+    >
       <Tabs.Screen
         name="index"
-        options={{
-          title: "Tour",
-          tabBarIcon: ({ size, focused }) => (
-            <Ionicons
-              name="play-circle-outline"
-              size={size}
-              color={focused ? COLORS.primary : COLORS.grey}
-            />
-          ),
-        }}
+        options={{ title: t.tabs.tour, tabBarIcon: tabIcon("play-circle", "play-circle-outline") }}
       />
-      <Tabs.Screen
-        name="map"
-        options={{
-          title: "Map",
-          tabBarIcon: ({ size, focused }) => (
-            <Image
-              source={require("../../public/icons/mapIcon.png")}
-              style={{
-                width: size,
-                height: size,
-                borderRadius: size / 2,
-                borderWidth: 2,
-                borderColor: focused ? COLORS.primary : "transparent",
-              }}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="map" options={{ title: t.tabs.map, tabBarIcon: tabIcon("map", "map-outline") }} />
       <Tabs.Screen
         name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ size, focused }) => (
-            <Image
-              source={require("../../public/icons/account.png")}
-              style={{
-                width: size,
-                height: size,
-                borderRadius: size / 2,
-                borderWidth: 2,
-                borderColor: focused ? COLORS.primary : "transparent",
-              }}
-            />
-          ),
-        }}
+        options={{ title: t.tabs.profile, tabBarIcon: tabIcon("person-circle", "person-circle-outline") }}
       />
       <Tabs.Screen
         name="login"
@@ -62,6 +43,14 @@ export function NavigationBar() {
           href: null,
         }}
       />
+      <Tabs.Screen name="book" options={{ href: null }} />
+      {/* MOVED/RENAMED: The stop-code route was removed; room booking keeps its QR scanner. */}
     </Tabs>
   );
 }
+
+const createStyles = (COLORS: Colors) => StyleSheet.create({
+  scene: { backgroundColor: COLORS.screen },
+  tabBar: { backgroundColor: COLORS.screen, borderTopColor: COLORS.borderLight },
+  label: { fontWeight: "600" },
+});

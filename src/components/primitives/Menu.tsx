@@ -1,5 +1,7 @@
 import { View, Pressable, StyleSheet } from 'react-native';
 import { Text } from './Text';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface MenuItem {
   label: string;
@@ -14,6 +16,7 @@ interface MenuProps {
 }
 
 export function Menu({ items, visible, onClose, testID }: MenuProps) {
+  const styles = useThemedStyles(createStyles);
   if (!visible) return null;
 
   return (
@@ -42,7 +45,7 @@ export function Menu({ items, visible, onClose, testID }: MenuProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   root: { ...StyleSheet.absoluteFillObject },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   menu: { position: 'absolute' },

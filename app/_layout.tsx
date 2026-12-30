@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Slot } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
-import { COLORS } from '../src/constants/colors';
+import type { Colors } from '../src/constants/colors';
+import { useColors, useThemedStyles } from '../src/state/useAppearance';
 import { Spinner } from '../src/components/primitives/Spinner';
 import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
@@ -14,9 +15,14 @@ import { useTourStore } from '../src/state/useTourStore';
 
 export default function RootLayout() {
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
+  const loadStops = useTourStore((state) => state.loadStops);
   const settingsHasHydrated = useSettingsStore((state) => state.hasHydrated);
   const tourHasHydrated = useTourStore((state) => state.hasHydrated);
+  const darkMode = useSettingsStore((state) => state.darkMode);
+  const colors = useColors();
+  const styles = useThemedStyles(createStyles);
   const [hasMounted, setHasMounted] = useState(false);
+  const stopsLoadStarted = useRef(false);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -27,6 +33,15 @@ export default function RootLayout() {
   }, [initializeAuth]);
 
   useEffect(() => {
+    if (!tourHasHydrated || stopsLoadStarted.current) {
+      return;
+    }
+
+    stopsLoadStarted.current = true;
+    void loadStops();
+  }, [loadStops, tourHasHydrated]);
+
+  useEffect(() => {
     setHasMounted(true);
   }, []);
 
@@ -35,13 +50,14 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="auto" />
+      {/* Follow the in-app theme rather than the phone's setting, so the clock stays readable. */}
+      <StatusBar style={darkMode ? 'light' : 'dark'} />
       {hasMounted && storesAreHydrated ? (
         <Slot />
       ) : (
         <Screen padding="none" scrollable={false} style={styles.loadingScreen}>
           <Stack flex={1} align="center" justify="center">
-            <Spinner size="large" color={COLORS.primary} />
+            <Spinner size="large" color={colors.primary} />
           </Stack>
         </Screen>
       )}
@@ -49,6 +65,6 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS: Colors) => StyleSheet.create({
   loadingScreen: { backgroundColor: COLORS.background },
 });

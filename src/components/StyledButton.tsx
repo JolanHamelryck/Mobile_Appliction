@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
-import { COLORS, RADIUS, SPACING } from '@/constants/colors';
+import { RADIUS, SPACING, type Colors } from '@/constants/colors';
+import { useColors, useThemedStyles } from '@/state/useAppearance';
+import { Icon } from './primitives/Icon';
 import { Spinner } from './primitives/Spinner';
 import { Text } from './primitives/Text';
 
@@ -9,6 +11,7 @@ interface StyledButtonProps {
   variant?: 'primary' | 'secondary';
   disabled?: boolean;
   isLoading?: boolean;
+  icon?: React.ComponentProps<typeof Icon>['name'];
   testID?: string;
 }
 
@@ -18,47 +21,42 @@ export function StyledButton({
   variant = 'primary',
   disabled = false,
   isLoading = false,
+  icon,
   testID,
 }: StyledButtonProps) {
   const isDisabled = disabled || isLoading;
+  const colors = useColors();
+  const styles = useThemedStyles(createStyles);
+  const contentColor = isDisabled
+    ? colors.grey
+    : variant === 'primary'
+      ? colors.white
+      : colors.primaryText;
 
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       disabled={isDisabled}
-      style={[styles.base, styles[variant], isDisabled && styles.disabled]}
+      style={[styles.base, icon && styles.withIcon, styles[variant], isDisabled && styles.disabled]}
       testID={testID}
     >
       {isLoading ? (
-        <Spinner
-          size="small"
-          color={
-            isDisabled
-              ? COLORS.grey
-              : variant === 'primary'
-                ? COLORS.white
-                : COLORS.primary
-          }
-        />
+        <Spinner size="small" color={contentColor} />
       ) : (
-        <Text
-          weight="medium"
-          color={
-            isDisabled
-              ? COLORS.grey
-              : variant === 'primary'
-                ? COLORS.white
-                : COLORS.primary
-          }
-        >
-          {label}
-        </Text>
+        <>
+          <Text weight="medium" color={contentColor}>
+            {label}
+          </Text>
+          {icon && <Icon name={icon} size={20} color={contentColor} />}
+        </>
       )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS: Colors) => StyleSheet.create({
   base: {
     minHeight: 48,
     paddingHorizontal: SPACING.md,
@@ -67,9 +65,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  withIcon: { flexDirection: 'row', gap: SPACING.xs },
   primary: { backgroundColor: COLORS.primary },
   secondary: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.screen,
     borderWidth: 1,
     borderColor: COLORS.border,
   },

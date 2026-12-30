@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -8,6 +10,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ width = '100%', height = 16, borderRadius = 4 }: SkeletonProps) {
+  const styles = useThemedStyles(createStyles);
   const opacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -24,6 +27,6 @@ export function Skeleton({ width = '100%', height = 16, borderRadius = 4 }: Skel
   return <Animated.View style={[styles.base, { width, height, borderRadius, opacity }]} />;
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: {},
 });

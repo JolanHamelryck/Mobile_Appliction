@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useAuthStore } from "../state/useAuthStore";
-import { COLORS } from "../constants/colors";
+import type { Colors } from "../constants/colors";
+import { useThemedStyles, useTranslation } from "../state/useAppearance";
 import { InputField } from "./primitives/InputField";
 import { StyledButton } from "./StyledButton";
 
@@ -10,7 +11,10 @@ export function LoginScreenContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { login, isLoading } = useAuthStore();
+  const login = useAuthStore((state) => state.login);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const styles = useThemedStyles(createStyles);
+  const t = useTranslation();
 
   const handleLogin = async () => {
     setError("");
@@ -18,11 +22,16 @@ export function LoginScreenContent() {
       await login(email, password);
       router.replace("/");
     } catch (loginError) {
-      setError(
-        loginError instanceof Error
-          ? loginError.message
-          : "Login failed. Check your credentials.",
-      );
+      const message = loginError instanceof Error ? loginError.message : '';
+      if (/invalid login credentials/i.test(message)) {
+        setError(t.login.invalidCredentials);
+      } else if (/email not valid/i.test(message)) {
+        setError(t.login.invalidEmail);
+      } else if (/supabase is not configured/i.test(message)) {
+        setError(t.login.notConfigured);
+      } else {
+        setError(message ? `${t.login.failed} ${message}` : t.login.failed);
+      }
     }
   };
 
@@ -42,22 +51,20 @@ export function LoginScreenContent() {
         </View>
 
         <View style={styles.heading}>
-          <Text style={styles.title}>Welcome back</Text>
-          <Text style={styles.subtitle}>
-            Log in with your UCLL account to continue.
-          </Text>
+          <Text style={styles.title}>{t.login.welcome}</Text>
+          <Text style={styles.subtitle}>{t.login.subtitle}</Text>
         </View>
 
         <View style={styles.card}>
           <InputField
-            label="Email"
+            label={t.login.email}
             value={email}
             onChangeText={setEmail}
             placeholder="you@example.com"
             testID="email-input"
           />
           <InputField
-            label="Password"
+            label={t.login.password}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -65,7 +72,7 @@ export function LoginScreenContent() {
             error={error !== "" ? error : undefined}
           />
           <StyledButton
-            label="Log in"
+            label={t.login.submit}
             onPress={handleLogin}
             isLoading={isLoading}
             testID="login-button"
@@ -73,15 +80,13 @@ export function LoginScreenContent() {
         </View>
 
 
-        <Text style={styles.note}>
-          Your account gives you access to your campus profile.
-        </Text>
+        <Text style={styles.note}>{t.login.note}</Text>
       </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS: Colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: {
     flexGrow: 1,
@@ -119,7 +124,7 @@ const styles = StyleSheet.create({
     gap: 20,
     padding: 20,
     borderRadius: 18,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.screen,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
   },

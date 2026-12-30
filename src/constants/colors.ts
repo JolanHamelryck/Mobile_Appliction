@@ -1,6 +1,7 @@
 export const COLORS = {
   primary: '#E30046',
-  grey: '#8A8A93',
+  primaryText: '#B90039',
+  grey: '#686873',
   background: '#F5F5F7',
   text: '#1F1F24',
   white: '#FFFFFF',
@@ -20,6 +21,38 @@ export const COLORS = {
   borderSubtle: '#F0F0F2',
   progressTrack: '#E4E4E9',
   switchTrack: '#E0E0E5',
+  screen: '#FFFFFF',
+  raised: '#FFFFFF',
+};
+
+export type Colors = typeof COLORS;
+
+// `white` stays white because it is used for content on top of the brand red.
+export const DARK_COLORS: Colors = {
+  primary: '#E30046',
+  primaryText: '#FF8BA6',
+  grey: '#9A9AA5',
+  background: '#1C1C21',
+  text: '#F4F4F6',
+  white: '#FFFFFF',
+  success: '#4ADE80',
+  error: '#F87171',
+  border: '#34343C',
+  textDefault: '#F4F4F6',
+  textMuted: '#B4B4BF',
+  surface: '#232329',
+  primaryLight: '#3A1320',
+  successBackground: '#14352A',
+  errorBackground: '#3B1A1A',
+  warning: '#3F3415',
+  badgeDefault: '#34343C',
+  borderLight: '#2C2C33',
+  borderStrong: '#44444D',
+  borderSubtle: '#2A2A31',
+  progressTrack: '#34343C',
+  switchTrack: '#4A4A52',
+  screen: '#121215',
+  raised: '#3A3A42',
 };
 
 export const SPACING = {

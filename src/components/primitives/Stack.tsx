@@ -1,4 +1,6 @@
 import { View, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface StackProps {
   children: React.ReactNode;
@@ -19,6 +21,7 @@ export function Stack({
   flex,
   style,
 }: StackProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View
       style={[
@@ -35,7 +38,7 @@ export function Stack({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: { flexDirection: 'column' },
   gap_none: {},
   gap_sm: {},

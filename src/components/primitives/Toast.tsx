@@ -1,5 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface ToastProps {
   message: string;
@@ -8,6 +10,7 @@ interface ToastProps {
 }
 
 export function Toast({ message, variant = 'default', visible }: ToastProps) {
+  const styles = useThemedStyles(createStyles);
   if (!visible) return null;
 
   return (
@@ -17,7 +20,7 @@ export function Toast({ message, variant = 'default', visible }: ToastProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: { position: 'absolute', bottom: 0, left: 0, right: 0 },
   default: {},
   success: {},

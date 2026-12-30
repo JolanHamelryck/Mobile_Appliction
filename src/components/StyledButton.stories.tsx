@@ -19,6 +19,9 @@ export const Secondary: Story = {
     testID: 'styled-button-secondary',
   },
 };
+export const WithIcon: Story = {
+  args: { label: 'Download', icon: 'download-outline', onPress: () => {}, testID: 'styled-button-icon' },
+};
 export const Disabled: Story = {
   args: {
     label: 'Continue',

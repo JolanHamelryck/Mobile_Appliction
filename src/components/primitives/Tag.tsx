@@ -6,6 +6,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Text } from './Text';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface TagProps {
   label?: string;
@@ -16,6 +18,7 @@ interface TagProps {
 }
 
 export function Tag({ label, children, onRemove, testID, style }: TagProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View style={[styles.base, style]} testID={testID}>
       {children ?? (label !== undefined && <Text size="sm">{label}</Text>)}
@@ -32,7 +35,7 @@ export function Tag({ label, children, onRemove, testID, style }: TagProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: { flexDirection: 'row', alignItems: 'center' },
   removeButton: {},
 });

@@ -1,6 +1,9 @@
 import { Image, Pressable, StyleSheet } from 'react-native';
 import { Link } from 'expo-router';
-import { COLORS } from '@/constants/colors';
+import { useT } from '@/i18n';
+import { getWelcomeImageSource } from '@/services/stopImage';
+import type { Colors } from '@/constants/colors';
+import { useColors, useThemedStyles, useTranslation } from '@/state/useAppearance';
 import { useSettingsStore } from '@/state/useSettingsStore';
 import {
   selectNextUnvisitedStop,
@@ -8,8 +11,11 @@ import {
   selectVisitedCount,
   useTourStore,
 } from '@/state/useTourStore';
+import { StyledButton } from './StyledButton';
+import { EmptyState } from './primitives/EmptyState';
 import { Row } from './primitives/Row';
 import { Screen } from './primitives/Screen';
+import { Spinner } from './primitives/Spinner';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { TourCompletedContent } from './tour/TourCompletedContent';
@@ -18,7 +24,10 @@ import { TourStopScreenContent } from './tour/TourStopScreenContent';
 export function HomeScreenContent() {
   const currentStopId = useTourStore((state) => state.currentStopId);
   const isTourCompleted = useTourStore((state) => state.isTourCompleted);
-  const hasHydrated = useTourStore((state) => state.hasHydrated);
+  const isLoadingStops = useTourStore((state) => state.isLoadingStops);
+  const stopsError = useTourStore((state) => state.stopsError);
+  const stops = useTourStore((state) => state.stops);
+  const loadStops = useTourStore((state) => state.loadStops);
   const nextUnvisitedStop = useTourStore(selectNextUnvisitedStop);
   const visitedCount = useTourStore(selectVisitedCount);
   const totalStops = useTourStore(selectTotalStops);
@@ -26,6 +35,42 @@ export function HomeScreenContent() {
   const setCurrentStop = useTourStore((state) => state.setCurrentStop);
   const language = useSettingsStore((state) => state.language);
   const setLanguage = useSettingsStore((state) => state.setLanguage);
+  const colors = useColors();
+  const styles = useThemedStyles(createStyles);
+  const t = useTranslation();
+  const translate = useT();
+
+  if (isLoadingStops) {
+    return (
+      <Screen padding="none" style={styles.scroll}>
+        <Stack flex={1} align="center" justify="center">
+          <Spinner size="large" color={colors.primary} />
+        </Stack>
+      </Screen>
+    );
+  }
+
+  if (stopsError !== null && stops.length === 0) {
+    return (
+      <Screen padding="none" style={styles.scroll}>
+        <Stack flex={1} align="center" justify="center">
+          <EmptyState
+            title={t.home.loadError}
+            description={stopsError}
+            action={
+              <StyledButton
+                label={t.home.retry}
+                testID="stops-retry-button"
+                onPress={() => {
+                  void loadStops(true);
+                }}
+              />
+            }
+          />
+        </Stack>
+      </Screen>
+    );
+  }
 
   if (isTourCompleted) {
     return <TourCompletedContent />;
@@ -81,30 +126,27 @@ export function HomeScreenContent() {
       </Row>
 
       <Image
-        source={require('../../public/images/campus-welcome.png')}
+        source={getWelcomeImageSource()}
         style={styles.heroImage}
         resizeMode="cover"
-        accessibilityLabel="Students walking through the UCLL campus"
+        accessibilityLabel={t.home.heroLabel}
       />
 
       <Stack style={styles.intro}>
-        <Text style={styles.eyebrow}>MEET YOUR CAMPUS</Text>
-        <Text style={styles.title}>Welcome to UCLL</Text>
-        <Text style={styles.description}>
-          Find your favourite spots, get student tips and feel at home before day one.
-        </Text>
+        <Text style={styles.eyebrow}>{t.home.eyebrow}</Text>
+        <Text style={styles.title}>{translate('home.title')}</Text>
+        <Text style={styles.description}>{t.home.description}</Text>
       </Stack>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ disabled: !hasHydrated }}
-        disabled={!hasHydrated}
+        accessibilityLabel={visitedCount > 0 && visitedCount < totalStops ? t.home.resume : t.home.start}
         testID="start-tour-button"
         onPress={startTour}
         style={styles.primaryButton}
       >
         <Text style={styles.primaryButtonText}>
-          {visitedCount > 0 && visitedCount < totalStops ? 'Continue the tour' : 'Start the tour'}
+          {visitedCount > 0 && visitedCount < totalStops ? t.home.resume : t.home.start}
         </Text>
         <Text style={styles.primaryArrow}>→</Text>
       </Pressable>
@@ -112,27 +154,31 @@ export function HomeScreenContent() {
       <Link
         href="/map"
         accessibilityRole="link"
+        accessibilityLabel={t.home.explore}
         testID="explore-freely-link"
         style={styles.secondaryButton}
       >
-        <Text style={styles.secondaryButtonText}>Explore freely</Text>
+        <Text style={styles.secondaryButtonText}>{t.home.explore}</Text>
+      </Link>
+      <Link href="/book" accessibilityRole="button" accessibilityLabel={t.home.book} testID="book-open-button" style={styles.secondaryButton}>
+        <Text style={styles.secondaryButtonText}>{t.home.book}</Text>
       </Link>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: COLORS.white },
+const createStyles = (COLORS: Colors) => StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: COLORS.screen },
   content: {
     width: '100%',
     maxWidth: 520,
     alignSelf: 'center',
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 28,
+    paddingTop: 4,
+    paddingBottom: 12,
   },
   header: {
-    minHeight: 76,
+    minHeight: 56,
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 8,
@@ -159,17 +205,17 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   languageActive: {
-    color: COLORS.primary,
+    color: COLORS.primaryText,
     fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 9,
     paddingVertical: 7,
     borderRadius: 12,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.raised,
   },
-  heroImage: { width: '100%', aspectRatio: 371 / 322, borderRadius: 18 },
-  intro: { marginTop: 24, marginBottom: 24 },
-  eyebrow: { color: COLORS.primary, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
+  heroImage: { width: '100%', height: 'auto', aspectRatio: 371 / 322, borderRadius: 18 },
+  intro: { marginTop: 20, marginBottom: 20 },
+  eyebrow: { color: COLORS.primaryText, fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
   title: { color: COLORS.text, fontSize: 32, lineHeight: 38, fontWeight: '700', marginTop: 10 },
   description: { color: COLORS.textMuted, fontSize: 15, lineHeight: 23, marginTop: 10 },
   primaryButton: {
@@ -182,6 +228,6 @@ const styles = StyleSheet.create({
   },
   primaryButtonText: { color: COLORS.white, fontSize: 15, fontWeight: '700' },
   primaryArrow: { color: COLORS.white, fontSize: 22, marginLeft: 10, lineHeight: 25 },
-  secondaryButton: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 16 },
-  secondaryButtonText: { color: COLORS.primary, fontSize: 14, fontWeight: '700' },
+  secondaryButton: { alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 12 },
+  secondaryButtonText: { color: COLORS.primaryText, fontSize: 14, fontWeight: '700' },
 });

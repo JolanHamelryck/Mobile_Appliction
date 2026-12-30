@@ -18,7 +18,6 @@ export const useSettingsStore = create<SettingsState>()(
       darkMode: false,
       hasHydrated: false,
       setLanguage: (language) => set({ language }),
-      // Store the preference only; theme application is intentionally deferred.
       toggleDarkMode: () => set((state) => ({ darkMode: !state.darkMode })),
       setHasHydrated: (hasHydrated) => set({ hasHydrated }),
     }),

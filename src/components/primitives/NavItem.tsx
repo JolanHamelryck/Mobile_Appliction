@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 import { Text } from './Text';
+import type { Colors } from '@/constants/colors';
+import { useThemedStyles } from '@/state/useAppearance';
 
 interface NavItemProps {
   label: string;
@@ -10,6 +12,7 @@ interface NavItemProps {
 }
 
 export function NavItem({ label, onPress, active = false, testID }: NavItemProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -21,7 +24,7 @@ export function NavItem({ label, onPress, active = false, testID }: NavItemProps
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (_colors: Colors) => StyleSheet.create({
   base: {},
   active: {},
 });

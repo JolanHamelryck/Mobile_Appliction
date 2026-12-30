@@ -5,23 +5,40 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "ucllvirtualtour",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.ucll-virtual-tour",
+      "icon": "./public/icons/ucll-tour-icon.png"
     },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./public/icons/scholar.png",
-        "backgroundColor": "#ffffff"
-      }
+      "package": "com.jolanhamelryck.ucllvirtualtour",
+      "icon": "./public/icons/ucll-tour-icon.png"
     },
     "web": {
       "bundler": "metro",
       "output": "static",
       "favicon": "./public/icons/scholar.png"
     },
-    "plugins": ["expo-router", "expo-asset", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-asset",
+      "expo-font",
+      "./plugins/withIosDeploymentTarget",
+      "./plugins/withIosSceneLifecycle",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "UCLL Virtual Tour uses the camera to scan QR codes on campus."
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }

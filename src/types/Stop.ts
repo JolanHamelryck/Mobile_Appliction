@@ -10,4 +10,5 @@ export interface Stop {
   mapY: number;
   imageUrl: string;
   studentTip: string;
+  nl?: Partial<Pick<Stop, 'title' | 'description' | 'category' | 'studentTip'>>;
 }
